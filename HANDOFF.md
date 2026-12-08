@@ -32,7 +32,7 @@ Style: /mono-ui for the table and UI (silver-grey / near-black, square boxes, ha
   - `art.js`: watercolour card faces as SVG blob URLs (`CardArt.face(r, s, animate)`, `CardArt.back()`); 4-colour suits (hearts red, diamonds orange-red, spades indigo, clubs dark green); court cards are faceless hooded figures; J/Q/K/A/joker have idle animations (breathing, halo glow, lantern flicker, joker mask sway).
   - `index.html`: the whole UI: home, setup, host lobby, join, table, Scoreticker panel, sheets, networking.
   - `peerjs.min.js` (PeerJS 1.5.5, bundled), `fonts/` (Space Grotesk, JetBrains Mono woff2).
-- Android: `app/` copied from Scoreticker, package `com.nonnorounet.doublerummy`, INTERNET permission added, own keystore `app/doublerummy.keystore` (password `doublerummy`). Launcher icon is still Scoreticker's.
+- Android: `app/` copied from Scoreticker, package `com.nonnorounet.doublerummy`, INTERNET permission added, own release keystore, kept out of the repo: the APK workflow reads it from the Actions secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` (the keystore was in the first commit, so it is still in git history). Launcher icon is still Scoreticker's.
 - Workflows: `build.yml` (APK + `latest` release), `pages.yml` (GitHub Pages), `cleanup-artifacts.yml`.
 
 ## What works (tested in headless Chromium)

@@ -14,12 +14,16 @@ android {
         versionName "1.0." + (System.getenv('VERSION_CODE') ?: '1')
     }
 
+    // Release signing comes from the environment (GitHub Actions secrets), never from the repo.
+    def keystorePath = System.getenv('KEYSTORE_FILE')
     signingConfigs {
-        release {
-            storeFile file('doublerummy.keystore')
-            storePassword 'doublerummy'
-            keyAlias 'doublerummy'
-            keyPassword 'doublerummy'
+        if (keystorePath) {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
         }
     }
 
@@ -28,7 +32,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
-            signingConfig signingConfigs.release
+            if (keystorePath) signingConfig signingConfigs.release
         }
     }
 
