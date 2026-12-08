@@ -34,7 +34,7 @@ Style: /mono-ui for the table and UI (silver-grey / near-black, square boxes, ha
   - `table3d.js`: the 3D table (three.js). Square table for 2 to 4 players, pentagon for 5, hexagon for 6, one player per side, put-downs laid in each player's zone, pack and discard in the middle, opponents' hands as fans of backs. The view turns so your seat is nearest; drag to turn, pinch / wheel / + − to zoom, the house button resets. It only draws: `index.html` feeds it `DR.viewFor` views and uses `pick()` for taps and drops and `rectOf()` for the flying-card animations. "Put-downs" opens a sheet with a tab per player (also opened by tapping a name plate or someone's cards). Menu → "Table: 3D / flat" switches back to the old flat layout, which is also used if WebGL fails.
   - `three.min.js`: three.js r159 UMD build, bundled so the APK works offline.
   - `peerjs.min.js` (PeerJS 1.5.5, bundled), `fonts/` (Space Grotesk, JetBrains Mono woff2).
-- Android: `app/` copied from Scoreticker, package `com.nonnorounet.doublerummy`, INTERNET permission added, own release keystore, kept out of the repo: the APK workflow reads it from the Actions secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` (the keystore was in the first commit, so it is still in git history). Launcher icon is still Scoreticker's.
+- Android: `app/` copied from Scoreticker, package `com.nonnorounet.doublerummy`, INTERNET permission added, own release keystore, kept out of the repo: the APK workflow reads it from the Actions secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` (the keystore was in the first commit, so it is still in git history). Launcher icon (Dec 2026): three paper cards fanned on the app red; vector adaptive layers in `res/drawable/ic_launcher_{fg,bg,mono}.xml`, PNG fallbacks in `res/mipmap-*dpi`, web favicon in `assets/favicon.*`.
 - Workflows: `build.yml` (APK + `latest` release), `pages.yml` (GitHub Pages), `cleanup-artifacts.yml`.
 
 ## What works (tested in headless Chromium)
@@ -63,7 +63,7 @@ PeerJS (public 0.peerjs.com signalling, Google STUN + PeerJS TURN). The host's d
 1. Check the Actions runs: APK build (Robolectric launch test + release) and Pages deploy. If Pages fails on `enablement`, switch Pages on in Settings → Pages → Source: GitHub Actions (the user can do this in one click).
 2. Test online play for real: two devices (phone APK + browser on the Pages URL). Check WebRTC in the Android WebView (`file://` origin); if PeerJS can't connect there, load assets through `WebViewAssetLoader` (androidx.webkit) or point the APK at the Pages URL with offline fallback.
 3. User trial feedback on the fan (it was built last thing; the user has not tried it yet). Republished to the trial artifact.
-4. Launcher icon for Double Rummy (fanned cards, mono-ui), replacing Scoreticker's.
+4. Done: launcher icon replaced (fanned cards on red).
 5. Polish ideas: sound off by default; haptic tick on drop (APK); landscape/tablet layout (fan wider, table beside piles); keyboard reorder in the fan.
 6. Known nit: computer players can occasionally take very long rounds in all-bot games (about 1 game in 100 in simulation); not an issue once a person is playing.
 
