@@ -45,6 +45,8 @@
     const seatInfo = [];                                         // per seat: {side, normal, centre, along, apothem}
     let last = null, me = 0, n = 0;
     const meshes = new Map();                                    // card id -> mesh (to animate new arrivals)
+    const groupBoxes = new Map();                                // put-down id -> its footprint, for highlights
+    let hiGrp = null;
 
     /* ---------- card textures: the watercolour faces from art.js, with the index drawn on ---------- */
     function cardCanvas() { const c = document.createElement('canvas'); c.width = 256; c.height = 358; return c; }
@@ -198,7 +200,7 @@
       // clear cards
       while (cardsGrp.children.length) { const o = cardsGrp.children.pop(); if (o.userData.shadow) o.geometry.dispose(); }
       pickables.length = 0;
-      const seen = new Map();
+      const seen = new Map(); groupBoxes.clear();
       // put-downs
       for (let i = 0; i < n; i++) {
         const mine = view.table.filter(g => g.owner === i);
@@ -210,6 +212,7 @@
           // shadow offset: down-right on screen for the owner
           const off = seatInfo[i].along.clone().multiplyScalar(0.05).add(seatInfo[i].normal.clone().multiplyScalar(-0.05));
           sh.position.x += off.x; sh.position.z += off.y; cardsGrp.add(sh);
+          groupBoxes.set(g.id, { x: mid.x, z: mid.y, w: gw, h: CH, rot });
           g.cards.forEach((c, k) => {
             const p = seatToWorld(i, u0 + CW / 2 + k * STEP, v);
             const m = addCard(c, true, p.x, p.y, rot, 0.01 + k * 0.004, { kind: 'group', g: g.id, seat: i });
@@ -324,6 +327,7 @@
     /* pointer: one finger orbits, two fingers pinch-zoom, wheel zooms; a tap reports what was hit */
     const ptrs = new Map(); let pinch0 = 0, dist0 = 0, moved = 0, start = null;
     canvas.addEventListener('pointerdown', e => {
+      if (!ptrs.size && opts.onPress && opts.onPress(pick(e.clientX, e.clientY), e)) return;
       canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       moved = 0; start = { x: e.clientX, y: e.clientY, yaw: goal.yaw, pitch: goal.pitch };
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = goal.dist; }
@@ -396,6 +400,30 @@
       return out;
     }
 
+    /* outline a drop target: a put-down ({g}), the discard ('disc') or your own zone ('felt') */
+    function frame4(w, h, t, col) {
+      const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: col, depthWrite: false });
+      [[0, h / 2 + t / 2, w + 2 * t, t], [0, -h / 2 - t / 2, w + 2 * t, t], [w / 2 + t / 2, 0, t, h], [-w / 2 - t / 2, 0, t, h]].forEach(([x, z, a, b]) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(a, b), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0, z); g.add(m);
+      });
+      return g;
+    }
+    function highlight(tg) {
+      const key = tg == null ? '' : typeof tg === 'object' ? 'g' + tg.g : tg;
+      if (hiGrp && hiGrp.userData.key === key) return;
+      if (hiGrp) { world.remove(hiGrp); hiGrp.traverse(o => o.geometry && o.geometry.dispose()); hiGrp = null; }
+      if (!key) { draw(); return; }
+      let box = null;
+      if (typeof tg === 'object' && groupBoxes.has(tg.g)) box = groupBoxes.get(tg.g);
+      else if (tg === 'disc') { const d = seatInfo[me].along.clone().multiplyScalar(0.55); box = { x: d.x, z: d.y, w: CW, h: CH, rot: rotFor(me) }; }
+      else if (tg === 'felt') { const s = seatInfo[me]; const c = s.zoneCentre; box = { x: c.x, z: c.y, w: s.wAt(s.zoneD / 2) - 0.2, h: s.zoneD - 0.1, rot: rotFor(me) }; }
+      if (!box) { draw(); return; }
+      hiGrp = new THREE.Group(); hiGrp.userData.key = key;
+      const f = frame4(box.w + 0.12, box.h + 0.12, 0.07, theme.hi); hiGrp.add(f);
+      hiGrp.position.set(box.x, 0.09, box.z); hiGrp.rotation.y = box.rot;
+      world.add(hiGrp); draw();
+    }
+
     function setTheme(dark) {
       theme = THEMES[dark ? 'dark' : 'light'];
       scene.background = new THREE.Color(theme.bg);
@@ -409,7 +437,7 @@
     resize();
 
     return {
-      update, pick, rectOf, seatLabels, resize, setTheme, draw,
+      update, pick, rectOf, seatLabels, resize, setTheme, draw, highlight,
       focus(seat) { focusSeat = seat; placeCamera(false); },
       get focused() { return focusSeat; },
       zoomBy(f) { goal.dist = clampDist(goal.dist * f); draw(); },
